@@ -130,4 +130,3 @@ python3 scripts/plot_comparison.py
 
 ---
 
-*Original French academic technical report (EIGSI Casablanca): [docs/technical-report-fr.pdf](docs/technical-report-fr.pdf).*
