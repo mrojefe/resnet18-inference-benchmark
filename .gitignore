@@ -1,0 +1,15 @@
+# Datasets and exported model artifacts
+data/
+*.onnx
+
+# Raw per-notebook run outputs
+results_*.json
+
+# Python and Jupyter artifacts
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+
+# OS metadata
+.DS_Store

@@ -1,0 +1,12 @@
+# Core CPU / PyTorch / OpenVINO & Visualization Dependencies
+torch>=2.2.0
+torchvision>=0.17.0
+onnx>=1.16.0
+openvino>=2024.0.0
+matplotlib>=3.8.0
+numpy>=1.26.0
+
+# GPU ONNX Runtime Dependency (install on CUDA-enabled hosts / Colab T4)
+# Note: TensorRT EP requires system TensorRT libraries (libnvinfer.so.10);
+# otherwise ONNX Runtime cleanly falls back to CUDAExecutionProvider.
+onnxruntime-gpu>=1.18.0

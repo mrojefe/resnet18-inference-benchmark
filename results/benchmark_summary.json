@@ -1,0 +1,140 @@
+{
+  "benchmark": "ResNet-18 CPU vs GPU Inference Deployment Benchmark",
+  "workload": {
+    "model": "ResNet-18",
+    "weights": "torchvision.models.ResNet18_Weights.IMAGENET1K_V1",
+    "dataset": "CIFAR-10 test split (first 50 images, indices 0..49)",
+    "seed": 42,
+    "input_shape": [50, 3, 224, 224],
+    "dtype": "float32",
+    "n_images": 50,
+    "warmup_runs": 1,
+    "measured_runs": 5,
+    "timing_clock": "time.perf_counter() (with explicit torch.cuda.synchronize() on PyTorch CUDA)"
+  },
+  "hardware": {
+    "cpu_environment": "Google Colab x86_64 CPU runtime",
+    "gpu_environment": "Google Colab NVIDIA Tesla T4 (16 GB GDDR6, Turing SM 7.5)"
+  },
+  "baseline_pipeline": "cpu_torch_compile",
+  "pipelines": [
+    {
+      "id": "cpu_onnx_openvino",
+      "label": "ONNX + OpenVINO (CPU)",
+      "short_label": "ONNX +\nOpenVINO\n(CPU)",
+      "notebook": "notebooks/01_cpu_onnx_openvino.ipynb",
+      "hardware": "CPU",
+      "runtime": "Native OpenVINO Runtime (oneDNN CPU plugin)",
+      "providers": ["OpenVINO CPU"],
+      "n_images": 50,
+      "n_runs": 5,
+      "latency_ms": {
+        "mean": 3414.347954399909,
+        "std": 416.80544377101705,
+        "min": 2995.8472230000552,
+        "max": 4045.385507999981
+      },
+      "latency_per_image_ms": 68.28695908799818,
+      "throughput_img_s": {
+        "mean": 14.856802104424833,
+        "std": 1.7472480049936345,
+        "min": 12.359761486543654,
+        "max": 16.689769630485284
+      },
+      "cv_pct": 12.207468259093163,
+      "speedup_vs_slowest": 1.5457996402626973,
+      "top1_agreement_pct": 100.0
+    },
+    {
+      "id": "cpu_torch_compile",
+      "label": "torch.compile Inductor (CPU)",
+      "short_label": "torch.compile\nInductor\n(CPU)",
+      "notebook": "notebooks/02_cpu_torch_compile.ipynb",
+      "hardware": "CPU",
+      "runtime": "PyTorch 2 torch.compile (Inductor CPU backend)",
+      "providers": ["PyTorch Inductor CPU"],
+      "n_images": 50,
+      "n_runs": 5,
+      "latency_ms": {
+        "mean": 5277.900807200012,
+        "std": 1744.9274568917294,
+        "min": 3398.7523610001062,
+        "max": 7713.207552000085
+      },
+      "latency_per_image_ms": 105.55801614400024,
+      "throughput_img_s": {
+        "mean": 10.519515774994725,
+        "std": 3.2064525576481278,
+        "min": 6.482387471478668,
+        "max": 14.711280696333862
+      },
+      "cv_pct": 33.06101389098762,
+      "speedup_vs_slowest": 1.0,
+      "top1_agreement_pct": 100.0
+    },
+    {
+      "id": "gpu_onnx_tensorrt",
+      "label": "ONNX + ORT CUDA (GPU T4)",
+      "short_label": "ONNX +\nORT CUDA\n(GPU T4)",
+      "notebook": "notebooks/03_gpu_onnx_tensorrt_cuda.ipynb",
+      "hardware": "GPU (NVIDIA Tesla T4)",
+      "runtime": "ONNX Runtime GPU (TensorRT EP requested; clean fallback to CUDAExecutionProvider without libnvinfer.so.10)",
+      "providers": [
+        "CUDAExecutionProvider",
+        "CPUExecutionProvider"
+      ],
+      "n_images": 50,
+      "n_runs": 5,
+      "latency_ms": {
+        "mean": 56.68919879999521,
+        "std": 9.641299871783373,
+        "min": 48.27353899997888,
+        "max": 68.49367600000278
+      },
+      "latency_per_image_ms": 1.1337839759999043,
+      "throughput_img_s": {
+        "mean": 906.5412440382104,
+        "std": 144.3005064855505,
+        "min": 729.9944012349107,
+        "max": 1035.764127424382
+      },
+      "cv_pct": 17.007295965661458,
+      "speedup_vs_slowest": 93.10240606889964,
+      "top1_agreement_pct": 100.0
+    },
+    {
+      "id": "gpu_torch_compile",
+      "label": "torch.compile Triton (GPU T4)",
+      "short_label": "torch.compile\nTriton\n(GPU T4)",
+      "notebook": "notebooks/04_gpu_torch_compile_cuda.ipynb",
+      "hardware": "GPU (NVIDIA Tesla T4)",
+      "runtime": "PyTorch 2 torch.compile (Inductor / Triton on CUDA, GPU-resident tensor)",
+      "providers": ["PyTorch Inductor/Triton CUDA"],
+      "n_images": 50,
+      "n_runs": 5,
+      "latency_ms": {
+        "mean": 4.494827199914653,
+        "std": 0.12874491012894285,
+        "min": 4.38307099989288,
+        "max": 4.721078999864403
+      },
+      "latency_per_image_ms": 0.08989654399829306,
+      "throughput_img_s": {
+        "mean": 11132.81830225177,
+        "std": 311.4761749335262,
+        "min": 10590.799264624904,
+        "max": 11407.52682336699
+      },
+      "cv_pct": 2.864290531523577,
+      "speedup_vs_slowest": 1174.216622014284,
+      "top1_agreement_pct": 100.0
+    }
+  ],
+  "derived_comparisons": {
+    "gpu_torch_compile_vs_cpu_torch_compile_speedup": 1174.216622014284,
+    "gpu_torch_compile_vs_cpu_openvino_speedup": 759.6171790177959,
+    "gpu_torch_compile_vs_gpu_ort_cuda_speedup": 12.612097501319194,
+    "gpu_ort_cuda_vs_cpu_torch_compile_speedup": 93.10240606889964,
+    "cpu_openvino_vs_cpu_torch_compile_speedup": 1.5457996402626973
+  }
+}
